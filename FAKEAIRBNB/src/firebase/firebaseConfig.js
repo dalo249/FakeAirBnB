@@ -16,9 +16,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
-
-// Configuración de persistencia en el navegador para la autenticación de usuarios con Firebase 
 const auth = getAuth(app);
 
 
@@ -33,4 +30,4 @@ setPersistence(auth, browserLocalPersistence)
 
 export default app;
 
-export { db, collection, getDocs, addDoc };
+export { db, auth, collection, getDocs, addDoc };

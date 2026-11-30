@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { GoogleMap, LoadScript, Marker } from '@react-google-maps/api';
-import { getDocs, collection } from 'firebase/firestore';
-import { db } from '../../firebase/firebaseConfig'; // Asegúrate de importar tu configuración de Firebase
+import { useNavigate } from 'react-router-dom';
+import PropTypes from "prop-types";
 
 const containerStyle = {
   width: '100%',
@@ -13,45 +13,46 @@ const center = {
   lng: -75.5812
 };
 
-const MapWithMarkers = () => {
-  const [map, setMap] = useState(null);
-  const [propiedades, setPropiedades] = useState([]);
+const MapWithMarkers = ( {propiedades} ) => {
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const querySnapshot = await getDocs(collection(db, "propiedades"));
-      const propiedadesArray = querySnapshot.docs.map(doc => doc.data());
-      setPropiedades(propiedadesArray);
-    };
-    
-    fetchData();
-  }, []);
+  
+  const onLoad = () => {};
 
-  const onLoad = mapInstance => {
-    setMap(mapInstance);
-  };
 
   return (
-    <LoadScript googleMapsApiKey={import.meta.env.VITE_FIREBASE_API_KEY}>
+    <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
       <GoogleMap
         mapContainerStyle={containerStyle}
         center={center}
         zoom={12}
         onLoad={onLoad}
       >
-        {propiedades.map((propiedad, index) => (
+        {propiedades.map((propiedad) => (
           <Marker
-            key={index}
+            key={propiedad.id}
             position={{
               lat: parseFloat(propiedad.lat),
               lng: parseFloat(propiedad.lng)
             }}
             title={propiedad.titulo}
-          />
+            onClick={() => navigate(`/reserva/${propiedad.id}`)} 
+            />
         ))}
       </GoogleMap>
     </LoadScript>
   );
+};
+
+MapWithMarkers.propTypes = {
+  propiedades: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      titulo: PropTypes.string.isRequired,
+      lat: PropTypes.number.isRequired,
+      lng: PropTypes.number.isRequired,
+    })
+  ).isRequired,
 };
 
 export default MapWithMarkers;

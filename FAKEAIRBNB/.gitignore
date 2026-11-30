@@ -1,3 +1,13 @@
+# SonarQube local
+.scannerwork/
+report-task.txt
+
+# Coverage
+coverage/
+
+#Environment variables
+.env
+
 # Logs
 logs
 *.log
